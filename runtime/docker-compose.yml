@@ -140,8 +140,10 @@ services:
     command:
     - sh
     - -ec
-    - chown $${SETTINGS_RUNTIME_UID}:$${SETTINGS_RUNTIME_GID} /runtime-settings &&
-      chmod 0750 /runtime-settings
+    - "chown $${SETTINGS_RUNTIME_UID}:$${SETTINGS_RUNTIME_GID} /runtime-settings\n\
+      chmod 2750 /runtime-settings\nif [ -f /runtime-settings/settings.json ]; then\n\
+      \  chown $${SETTINGS_RUNTIME_UID}:$${SETTINGS_RUNTIME_GID} /runtime-settings/settings.json\n\
+      \  chmod 0640 /runtime-settings/settings.json\nfi\n"
     environment:
       SETTINGS_RUNTIME_UID: ${LIGANDX_GATEWAY_UID:-1001}
       SETTINGS_RUNTIME_GID: ${LIGANDX_GATEWAY_GID:-1001}
@@ -606,6 +608,7 @@ services:
     expose:
     - '8009'
     environment:
+    - LIGANDX_ENABLE_LOCAL_MSA=false
     - MSA_MMSEQS_BINARY=/opt/mmseqs/bin/mmseqs
     - MMSEQS2_DATABASE=${MMSEQS2_DATABASE:-/data/msa_databases/uniref90}
     - MSA_LOCAL_THREADS=${MSA_LOCAL_THREADS:-2}
@@ -949,6 +952,7 @@ services:
     - backend
     group_add:
     - ${LIGANDX_SCIENTIFIC_OUTPUT_GID:-2000}
+    - ${LIGANDX_GATEWAY_GID:-1001}
     volumes:
     - ${MMSEQS2_HOST_PATH:-/opt/mmseqs}:/opt/mmseqs:ro
     - ${MSA_DATABASES_HOST_PATH:-./data/msa_databases}:/data/msa_databases:ro
@@ -958,6 +962,8 @@ services:
     - boltz_model_cache:/home/appuser/.boltz
     - gpu_slots:/app/data/gpu_slots
     depends_on:
+      runtime-settings-init:
+        condition: service_completed_successfully
       boltz-model-cache-init:
         condition: service_completed_successfully
       gpu-slots-init:
@@ -965,6 +971,7 @@ services:
     expose:
     - '8005'
     environment:
+    - LIGANDX_ENABLE_LOCAL_MSA=false
     - MSA_MMSEQS_BINARY=/opt/mmseqs/bin/mmseqs
     - MMSEQS2_DATABASE=${MMSEQS2_DATABASE:-/data/msa_databases/uniref90}
     - MSA_LOCAL_THREADS=${MSA_LOCAL_THREADS:-2}
@@ -1327,6 +1334,7 @@ services:
     networks:
     - backend
     environment:
+    - LIGANDX_ENABLE_LOCAL_MSA=false
     - APP_ENV=${APP_ENV:-production}
     - LIGANDX_DEPLOYMENT_MODE=${LIGANDX_DEPLOYMENT_MODE:-single_user}
     - PYTHONIOENCODING=utf-8
