@@ -32,6 +32,8 @@ func TestComposeImageDigestKeysFromShippedRuntime(t *testing.T) {
 		"worker-reinvent":  "LIGANDX_WORKER_REINVENT_IMAGE_DIGEST",
 		"worker-proto":     "LIGANDX_WORKER_PROTO_IMAGE_DIGEST",
 		"worker-bioemu":    "LIGANDX_WORKER_BIOEMU_IMAGE_DIGEST",
+		// structure_prep v2/v3 compute in the structure service (Core #483, B-222).
+		"structure": "LIGANDX_STRUCTURE_IMAGE_DIGEST",
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("digest keys = %v\nwant %v", got, want)
