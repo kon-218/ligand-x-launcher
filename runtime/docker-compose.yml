@@ -290,6 +290,8 @@ services:
       set RABBITMQ_PASSWORD}@rabbitmq:5672/}
     - CELERY_RESULT_BACKEND=${CELERY_RESULT_BACKEND:-redis://:${REDIS_PASSWORD:?REDIS_PASSWORD
       must be set}@redis:6379/0}
+    - LIGANDX_IMAGE_DIGEST=${LIGANDX_STRUCTURE_IMAGE_DIGEST:-}
+    - LIGANDX_IMAGE_REF=ghcr.io/kon-218/ligand-x/structure:${VERSION:-latest}
     healthcheck:
       test:
       - CMD
