@@ -138,6 +138,24 @@
           <button id="restartBtn" class="btn btn-secondary btn-block" hidden>Restart</button>
           <button id="stopBtn" class="btn btn-danger btn-block" hidden>Stop</button>
         </div>
+        <details id="mcpSetup" class="note">
+          <summary>Connect a local assistant</summary>
+          <label for="mcpAssistant">Assistant</label>
+          <select id="mcpAssistant">
+            <option value="codex">Codex</option>
+            <option value="claude">Claude Code</option>
+          </select>
+          <p>Copy a pairing code, then open <strong>Agents → New Connection → Pair local assistant</strong> in Ligand-X. Paste the code and approve access.</p>
+          <button id="mcpPair" class="btn btn-secondary" type="button">Copy code and open Ligand-X</button>
+          <p>After approving access, add the connector to your assistant.</p>
+          <button id="mcpInstall" class="btn btn-secondary" type="button">Add to selected assistant</button>
+          <button id="mcpCodexConfig" class="btn btn-secondary" type="button">Show Codex desktop setup</button>
+          <div id="mcpCodexManual" hidden>
+            <p>In ChatGPT desktop, open Settings → MCP servers → Add server. Name it <strong>ligandx</strong>, select STDIO, and use the command and arguments below. Save and restart the app.</p>
+            <pre id="mcpCodexConfigText"></pre>
+          </div>
+          <p id="mcpSetupStatus" role="status" aria-live="polite"></p>
+        </details>
         <p id="runTip" class="note">After Open Ligand-X, log in with the account you created.</p>
         <div class="run-links">
           <button id="changeServices" class="link-btn">Change services</button>
