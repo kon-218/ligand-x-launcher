@@ -33,7 +33,7 @@ func TestFindMCPHelperUsesReleaseCompanionBesideLauncher(t *testing.T) {
 func TestClaudeMCPArgsTreatsHelperPathAsOneArgument(t *testing.T) {
 	helper := filepath.Join(t.TempDir(), "path with spaces", "ligandx-mcp")
 	want := []string{"mcp", "add", "--transport", "stdio", "--scope", "user", "ligandx", "--", helper, "serve", "--profile", "default"}
-	if got := claudeMCPArgs(helper); !reflect.DeepEqual(got, want) {
+	if got := claudeMCPArgs(helper, "default"); !reflect.DeepEqual(got, want) {
 		t.Fatalf("got %q; want %q", got, want)
 	}
 }
@@ -44,5 +44,17 @@ func TestPairingCodeLineCopiesOnlyPublicCode(t *testing.T) {
 	output := "Instructions\r\n" + code + "\r\nAssistant configuration\r\n"
 	if got := pairingCodeLine.FindString(output); got != code+"\r" {
 		t.Fatalf("unexpected selection %q", got)
+	}
+}
+
+func TestMCPProfileIsBoundToInstallAndAssistant(t *testing.T) {
+	a := &App{projectPath: t.TempDir()}
+	first, _ := a.mcpProfile("codex")
+	again, _ := a.mcpProfile("codex")
+	claude, _ := a.mcpProfile("claude")
+	a.projectPath = t.TempDir()
+	second, _ := a.mcpProfile("codex")
+	if first != again || first == claude || first == second {
+		t.Fatal("profiles are not stable and isolated")
 	}
 }

@@ -1147,10 +1147,20 @@ function wireEvents() {
       el(button).disabled = false;
     }
   };
-  el("mcpPair").onclick = () => runMCPSetup("mcpPair", () => App().PrepareMCPPairing(),
+  el("mcpPair").onclick = () => runMCPSetup("mcpPair", () => App().PrepareMCPPairing(el("mcpAssistant").value),
     "Code copied. Paste it in Ligand-X Agents and approve access.");
-  el("mcpInstall").onclick = () => runMCPSetup("mcpInstall", () => App().InstallMCPInClaudeCode(),
-    "Ligand-X added. Reopen Claude Code to use it.");
+  el("mcpInstall").onclick = () => runMCPSetup("mcpInstall", () => App().InstallMCPAssistant(el("mcpAssistant").value),
+    "Ligand-X added. Restart your assistant to use it.");
+  el("mcpCodexConfig").onclick = () => runMCPSetup("mcpCodexConfig", async () => {
+    const config = await App().MCPDesktopConfig("codex");
+    el("mcpCodexConfigText").textContent = `Command: ${config.command}\nArguments: ${config.args.join(" ")}`;
+    el("mcpCodexManual").hidden = false;
+  }, "Use these settings in the ChatGPT desktop app.");
+  el("mcpAssistant").onchange = () => {
+    el("mcpCodexConfig").hidden = el("mcpAssistant").value !== "codex";
+    el("mcpCodexManual").hidden = true;
+    el("mcpSetupStatus").textContent = "";
+  };
   el("openApp").onclick = () => { try { App().OpenFrontend(); } catch (e) {} };
   el("startBtn").onclick = startFromRunning;
   el("restartBtn").onclick = restartServices;
