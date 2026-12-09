@@ -1135,6 +1135,22 @@ function wireEvents() {
   el("pullBack").onclick = () => enterServices(true);
   el("pullRetry").onclick = () => startPull(state._pullGroups || selectedGroupIds());
 
+  const runMCPSetup = async (button, action, success) => {
+    el(button).disabled = true;
+    el("mcpSetupStatus").textContent = "Working…";
+    try {
+      await action();
+      el("mcpSetupStatus").textContent = success;
+    } catch (error) {
+      el("mcpSetupStatus").textContent = String(error);
+    } finally {
+      el(button).disabled = false;
+    }
+  };
+  el("mcpPair").onclick = () => runMCPSetup("mcpPair", () => App().PrepareMCPPairing(),
+    "Code copied. Paste it in Ligand-X Agents and approve access.");
+  el("mcpInstall").onclick = () => runMCPSetup("mcpInstall", () => App().InstallMCPInClaudeCode(),
+    "Ligand-X added. Reopen Claude Code to use it.");
   el("openApp").onclick = () => { try { App().OpenFrontend(); } catch (e) {} };
   el("startBtn").onclick = startFromRunning;
   el("restartBtn").onclick = restartServices;

@@ -138,6 +138,14 @@
           <button id="restartBtn" class="btn btn-secondary btn-block" hidden>Restart</button>
           <button id="stopBtn" class="btn btn-danger btn-block" hidden>Stop</button>
         </div>
+        <details id="mcpSetup" class="note">
+          <summary>Connect Claude Code</summary>
+          <p>Copy a pairing code, then open <strong>Agents → New Connection → Pair local assistant</strong> in Ligand-X. Paste the code and approve access.</p>
+          <button id="mcpPair" class="btn btn-secondary" type="button">Copy code and open Ligand-X</button>
+          <p>After approving access, add the connector to Claude Code.</p>
+          <button id="mcpInstall" class="btn btn-secondary" type="button">Add to Claude Code</button>
+          <p id="mcpSetupStatus" role="status" aria-live="polite"></p>
+        </details>
         <p id="runTip" class="note">After Open Ligand-X, log in with the account you created.</p>
         <div class="run-links">
           <button id="changeServices" class="link-btn">Change services</button>
