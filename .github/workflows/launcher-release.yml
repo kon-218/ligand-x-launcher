@@ -158,6 +158,17 @@ jobs:
           mv Ligandx*.AppImage ligandx-linux-amd64.AppImage || \
           mv *.AppImage ligandx-linux-amd64.AppImage
 
+      - name: Build MCP helper
+        run: go build -o ligandx-mcp-linux-amd64 ./cmd/ligandx-mcp
+
+      - name: Upload MCP helper artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ligandx-mcp-linux-amd64
+          path: ligandx-mcp-linux-amd64
+          if-no-files-found: error
+          retention-days: 5
+
       - name: Upload artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -234,6 +245,9 @@ jobs:
           # Always emit a .exe so Windows treats it as runnable on double-click.
           Move-Item $exe.FullName "build/bin/ligandx-windows-amd64.exe" -Force
 
+      - name: Build MCP helper
+        run: go build -o ligandx-mcp-windows-amd64.exe ./cmd/ligandx-mcp
+
       - name: Authenticode-sign and verify Windows launcher
         id: sign
         shell: pwsh
@@ -252,10 +266,22 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw "Authenticode signing failed" }
             & signtool verify /pa /all build/bin/ligandx-windows-amd64.exe
             if ($LASTEXITCODE -ne 0) { throw "Authenticode verification failed" }
+            & signtool sign /fd SHA256 /td SHA256 /tr https://timestamp.digicert.com /f $pfx /p $env:WINDOWS_SIGNING_CERT_PASSWORD ligandx-mcp-windows-amd64.exe
+            if ($LASTEXITCODE -ne 0) { throw "MCP helper Authenticode signing failed" }
+            & signtool verify /pa /all ligandx-mcp-windows-amd64.exe
+            if ($LASTEXITCODE -ne 0) { throw "MCP helper Authenticode verification failed" }
           } finally {
             Remove-Item $pfx -Force -ErrorAction SilentlyContinue
           }
           "signed=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - name: Upload MCP helper artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ligandx-mcp-windows-amd64.exe
+          path: ligandx-mcp-windows-amd64.exe
+          if-no-files-found: error
+          retention-days: 5
 
       - name: Upload artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -549,6 +575,12 @@ jobs:
           gh release download "${REUSE_TAG}" --pattern 'ligandx-windows-amd64.exe' --dir artifacts/ligandx-windows-amd64.exe
           gh release download "${REUSE_TAG}" --pattern 'ligandx-darwin-universal.dmg' --dir artifacts/ligandx-darwin-universal.dmg
           gh release download "${REUSE_TAG}" --pattern 'ligand-x-runtime-manifest.json' --pattern 'ligand-x-runtime-manifest.sig' --dir artifacts/prior-launcher
+          for helper in ligandx-mcp-linux-amd64 ligandx-mcp-windows-amd64.exe; do
+            if jq -e --arg name "$helper" '.artifacts | has($name)' artifacts/prior-launcher/ligand-x-runtime-manifest.json >/dev/null; then
+              mkdir -p "artifacts/$helper"
+              gh release download "${REUSE_TAG}" --pattern "$helper" --dir "artifacts/$helper"
+            fi
+          done
           test -s artifacts/ligandx-linux-amd64.AppImage/ligandx-linux-amd64.AppImage
           test -s artifacts/ligandx-windows-amd64.exe/ligandx-windows-amd64.exe
           test -s artifacts/ligandx-darwin-universal.dmg/ligandx-darwin-universal.dmg
@@ -616,6 +648,12 @@ jobs:
               "ligandx-windows-amd64.exe",
               "ligandx-darwin-universal.dmg",
           }
+          prior_manifest = artifact_root / "prior-launcher" / "ligand-x-runtime-manifest.json"
+          prior_release = json.loads(prior_manifest.read_text(encoding="utf-8")) if prior_manifest.is_file() else {}
+          helpers = {"ligandx-mcp-linux-amd64", "ligandx-mcp-windows-amd64.exe"}
+          if prior_manifest.is_file():
+              helpers &= prior_release.get("artifacts", {}).keys()
+          required_names |= helpers
           paths = {path.name: path for path in artifact_root.rglob("*") if path.is_file() and path.name in required_names}
           missing = sorted(required_names - paths.keys())
           if missing:
@@ -624,12 +662,9 @@ jobs:
           for name, path in sorted(paths.items()):
               data = path.read_bytes()
               artifacts[name] = {"sha256": hashlib.sha256(data).hexdigest(), "size": len(data)}
-          prior_release = {}
-          prior_manifest = artifact_root / "prior-launcher" / "ligand-x-runtime-manifest.json"
           if prior_manifest.is_file():
-              prior_release = json.loads(prior_manifest.read_text(encoding="utf-8"))
               prior_artifacts = prior_release.get("artifacts", {})
-              reused = required_names - {"ligand-x-runtime.zip"}
+              reused = paths.keys() - {"ligand-x-runtime.zip"}
               mismatched = sorted(name for name in reused if prior_artifacts.get(name) != artifacts.get(name))
               if mismatched:
                   raise SystemExit(f"reused launcher artifacts do not match the preceding signed manifest: {mismatched}")
@@ -796,6 +831,8 @@ jobs:
             artifacts/ligandx-linux-amd64.AppImage/ligandx-linux-amd64.AppImage
             artifacts/ligandx-windows-amd64.exe/ligandx-windows-amd64.exe
             artifacts/ligandx-darwin-universal.dmg/ligandx-darwin-universal.dmg
+            artifacts/ligandx-mcp-linux-amd64/ligandx-mcp-linux-amd64
+            artifacts/ligandx-mcp-windows-amd64.exe/ligandx-mcp-windows-amd64.exe
             artifacts/runtime/ligand-x-runtime.zip
             artifacts/runtime/ligand-x-runtime-manifest.json
             artifacts/runtime/ligand-x-runtime-manifest.sig
@@ -829,6 +866,7 @@ jobs:
             2. Install/run the launcher:
                - **Windows**: Double-click `ligandx-windows-amd64.exe` (portable, no install)
                - **macOS**: Open DMG, drag app to Applications, launch from Applications
+               - **MCP helper (optional)**: Download the matching `ligandx-mcp` asset and keep it beside the launcher at a stable path. On Linux, make it executable. Run it with `pair --profile default` to pair a local assistant.
                - **Linux**: Make executable (`chmod +x *.AppImage`), double-click to run
             3. Complete first-run setup (account → license → services); the launcher downloads `ligand-x-runtime.zip` automatically
             4. Click **Download & continue**, then **Start services**
