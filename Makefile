@@ -127,6 +127,7 @@ build: | $(WAILS)
 
 build-public: | $(WAILS)
 	@$(WAILS) build -tags $(public_tags) -ldflags "$(LDFLAGS)" -o ligandx
+	go build -o build/bin/ligandx-mcp$(if $(filter Windows_NT,$(OS)),.exe) ./cmd/ligandx-mcp
 
 runtime-bundle:
 	@if [ -z "$(VERSION)" ]; then echo "Usage: make runtime-bundle VERSION=vX.Y.Z"; exit 1; fi
