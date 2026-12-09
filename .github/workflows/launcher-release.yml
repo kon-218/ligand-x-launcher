@@ -648,22 +648,21 @@ jobs:
               "ligandx-windows-amd64.exe",
               "ligandx-darwin-universal.dmg",
           }
+          prior_manifest = artifact_root / "prior-launcher" / "ligand-x-runtime-manifest.json"
+          prior_release = json.loads(prior_manifest.read_text(encoding="utf-8")) if prior_manifest.is_file() else {}
+          helpers = {"ligandx-mcp-linux-amd64", "ligandx-mcp-windows-amd64.exe"}
+          if prior_manifest.is_file():
+              helpers &= prior_release.get("artifacts", {}).keys()
+          required_names |= helpers
           paths = {path.name: path for path in artifact_root.rglob("*") if path.is_file() and path.name in required_names}
           missing = sorted(required_names - paths.keys())
           if missing:
               raise SystemExit(f"missing release artifacts: {missing}")
-          for helper in ("ligandx-mcp-linux-amd64", "ligandx-mcp-windows-amd64.exe"):
-              match = next(artifact_root.rglob(helper), None)
-              if match is not None and match.is_file():
-                  paths[helper] = match
           artifacts = {}
           for name, path in sorted(paths.items()):
               data = path.read_bytes()
               artifacts[name] = {"sha256": hashlib.sha256(data).hexdigest(), "size": len(data)}
-          prior_release = {}
-          prior_manifest = artifact_root / "prior-launcher" / "ligand-x-runtime-manifest.json"
           if prior_manifest.is_file():
-              prior_release = json.loads(prior_manifest.read_text(encoding="utf-8"))
               prior_artifacts = prior_release.get("artifacts", {})
               reused = paths.keys() - {"ligand-x-runtime.zip"}
               mismatched = sorted(name for name in reused if prior_artifacts.get(name) != artifacts.get(name))
