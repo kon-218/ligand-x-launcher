@@ -135,6 +135,10 @@ type LauncherConfig struct {
 	// false, so an install that never touches the toggle keeps seeing only
 	// stable releases.
 	ShowPrereleases bool `json:"showPrereleases"`
+
+	// DismissedUpdateVersion is the optional runtime update the user chose not
+	// to install yet. The reminder stays quiet until a newer release appears.
+	DismissedUpdateVersion string `json:"dismissedUpdateVersion,omitempty"`
 }
 
 type UserProfile struct {
@@ -4019,7 +4023,17 @@ func (a *App) GetServiceGroups() []ServiceGroup {
 		extra = nil
 	}
 	groups = append(groups, extra...)
-	return append(groups, a.runtimePreviewGroups(version, proVersion, proPrefix, licenseStatus)...)
+	groups = append(groups, a.runtimePreviewGroups(version, proVersion, proPrefix, licenseStatus)...)
+	// The picker says a module needs an NVIDIA GPU before the download, using
+	// the same list the pull and start pre-flights hard-block on.
+	for i := range groups {
+		for _, service := range groups[i].Services {
+			if gpuRequiredRuntime[service] {
+				groups[i].RequiresGPU = true
+			}
+		}
+	}
+	return groups
 }
 
 // runtimePreviewGroups offers the previews the installed runtime ships dormant.
