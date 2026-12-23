@@ -28,6 +28,7 @@ func TestComposeImageDigestKeysFromShippedRuntime(t *testing.T) {
 		"worker-gpu-short": "LIGANDX_WORKER_GPU_SHORT_IMAGE_DIGEST",
 		"worker-gpu-long":  "LIGANDX_WORKER_GPU_LONG_IMAGE_DIGEST",
 		"worker-cpu":       "LIGANDX_WORKER_CPU_IMAGE_DIGEST",
+		"worker-md-cpu":    "LIGANDX_WORKER_MD_CPU_IMAGE_DIGEST",
 		"worker-control":   "LIGANDX_WORKER_CONTROL_IMAGE_DIGEST",
 		"worker-reinvent":  "LIGANDX_WORKER_REINVENT_IMAGE_DIGEST",
 		"worker-proto":     "LIGANDX_WORKER_PROTO_IMAGE_DIGEST",

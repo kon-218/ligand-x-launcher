@@ -206,7 +206,7 @@ var ligandxServiceSet = map[string]bool{
 	"abfe": true, "rbfe": true, "reinvent": true,
 	"pocket-finder": true, "postgres": true, "redis": true, "rabbitmq": true,
 	"worker-qc": true, "worker-gpu-short": true, "worker-gpu-long": true,
-	"worker-cpu": true, "worker-reinvent": true, "worker-proto": true, "flower": true,
+	"worker-cpu": true, "worker-md-cpu": true, "worker-reinvent": true, "worker-proto": true, "flower": true,
 	"bioemu": true, "worker-bioemu": true, "bioemu-outputs-init": true,
 }
 
@@ -1367,7 +1367,7 @@ func (a *App) StartServices(mode string) error {
 		case "docking":
 			args = append(a.devComposeArgs(), "up", "-d", "--pull=never", "postgres", "redis", "rabbitmq", "gateway", "frontend", "structure", "ketcher", "docking", "worker-cpu")
 		case "md":
-			args = append(a.devComposeArgs(), "up", "-d", "--pull=never", "postgres", "redis", "rabbitmq", "gateway", "frontend", "structure", "ketcher", "md", "worker-gpu-short")
+			args = append(a.devComposeArgs(), "up", "-d", "--pull=never", "postgres", "redis", "rabbitmq", "gateway", "frontend", "structure", "ketcher", "md", "worker-gpu-short", "worker-md-cpu")
 		default:
 			services = []string{"qc"} // unscoped compose up includes QC
 			args = append(a.devComposeArgs(), "up", "-d", "--pull=never")
@@ -3901,16 +3901,17 @@ func (a *App) GetServiceGroups() []ServiceGroup {
 			ID:          "md",
 			Name:        "Molecular Dynamics",
 			Description: "MD simulations with OpenMM/OpenFF",
-			Services:    []string{"md", "worker-gpu-short"},
-			// The public worker image carries md_optimize and workflow_run, which
-			// is everything this group submits, and needs no registry
-			// credentials -- so a free-tier install can run MD without a licence.
-			// Selecting a Pro group that also uses gpu-short swaps in the Pro
-			// superset image through LIGANDX_GPU_SHORT_IMAGE; see
-			// gpuShortImageOverride.
+			Services:    []string{"md", "worker-gpu-short", "worker-md-cpu"},
+			// The public gpu-short worker carries md_optimize and workflow_run.
+			// worker-md-cpu is the biochem-md CPU consumer for md.analyze.
+			// Neither needs registry credentials, so a free-tier install can
+			// run MD without a licence. Selecting a Pro group that also uses
+			// gpu-short swaps in the Pro superset image through
+			// LIGANDX_GPU_SHORT_IMAGE; see gpuShortImageOverride.
 			Images: []string{
 				imageRef("ghcr.io/kon-218/ligand-x/md", version),
 				imageRef("ghcr.io/kon-218/ligand-x/worker-gpu-short", version),
+				imageRef("ghcr.io/kon-218/ligand-x/worker-md-cpu", version),
 			},
 			SizeMB:    4500,
 			Required:  false,

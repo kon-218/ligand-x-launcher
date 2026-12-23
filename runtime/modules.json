@@ -61,13 +61,15 @@
       "entitlement_id": "md",
       "id": "md",
       "job_types": [
-        "md"
+        "md",
+        "md_analyze"
       ],
       "maturity": "stable",
       "name": "Molecular Dynamics",
       "services": [
         "md",
-        "worker-gpu-short"
+        "worker-gpu-short",
+        "worker-md-cpu"
       ]
     },
     {
