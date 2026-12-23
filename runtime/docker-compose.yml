@@ -1418,6 +1418,74 @@ services:
       options:
         max-size: 10m
         max-file: '3'
+  worker-md-cpu:
+    security_opt: *id004
+    cap_drop: *id005
+    image: ghcr.io/kon-218/ligand-x/worker-md-cpu:${VERSION:-latest}
+    init: true
+    command:
+    - worker-md-cpu
+    group_add:
+    - ${LIGANDX_SCIENTIFIC_OUTPUT_GID:-2000}
+    stop_grace_period: 120s
+    networks:
+    - backend
+    environment:
+    - APP_ENV=${APP_ENV:-production}
+    - LIGANDX_DEPLOYMENT_MODE=${LIGANDX_DEPLOYMENT_MODE:-single_user}
+    - PYTHONIOENCODING=utf-8
+    - LIGANDX_ENABLE_CHECKPOINT_PAUSE=${LIGANDX_ENABLE_CHECKPOINT_PAUSE:-false}
+    - CELERY_BROKER_URL=${CELERY_BROKER_URL:-amqp://ligandx:${RABBITMQ_PASSWORD:?Must
+      set RABBITMQ_PASSWORD}@rabbitmq:5672/}
+    - CELERY_RESULT_BACKEND=${CELERY_RESULT_BACKEND:-redis://:${REDIS_PASSWORD:?REDIS_PASSWORD
+      must be set}@redis:6379/0}
+    - CELERY_CONCURRENCY=${MD_CPU_WORKER_CONCURRENCY:-2}
+    - POCKET_FINDER_URL=${POCKET_FINDER_URL:-http://pocket-finder:8012}
+    - GATEWAY_URL=http://gateway:8000
+    - INTERNAL_WORKER_SECRET=${INTERNAL_WORKER_SECRET:?Set INTERNAL_WORKER_SECRET
+      (see .env.example)}
+    - LIGANDX_IMAGE_DIGEST=${LIGANDX_WORKER_MD_CPU_IMAGE_DIGEST:-}
+    - LIGANDX_IMAGE_REF=ghcr.io/kon-218/ligand-x/worker-md-cpu:${VERSION:-latest}
+    depends_on:
+      scientific-artifact-init:
+        condition: service_completed_successfully
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      pocket-finder:
+        condition: service_healthy
+    volumes:
+    - md_outputs:/app/data/md_outputs
+    - scientific_artifacts:/app/data/scientific_artifacts
+    healthcheck:
+      test:
+      - CMD
+      - celery
+      - -A
+      - lib.tasks.md_cpu_tasks
+      - inspect
+      - ping
+      interval: 60s
+      timeout: 30s
+      retries: 3
+      start_period: 60s
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: ${WORKER_MD_CPU_CPU_LIMIT:-4}
+          memory: ${WORKER_MD_CPU_MEM_LIMIT:-32G}
+        reservations:
+          cpus: ${WORKER_MD_CPU_CPU_RES:-2}
+          memory: ${WORKER_MD_CPU_MEM_RES:-8G}
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
   worker-control:
     security_opt: *id004
     cap_drop: *id005
