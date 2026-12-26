@@ -38,6 +38,8 @@ services:
     cap_drop: *id002
     cap_add: *id003
     image: alpine@sha256:ce64758a109eb420d874a118f87920e625e12d3634e03b4a5573fd9f6e5d3507
+    group_add:
+    - ${LIGANDX_SCIENTIFIC_OUTPUT_GID:-2000}
     command:
     - sh
     - -ec
@@ -58,6 +60,8 @@ services:
     cap_drop: *id002
     cap_add: *id003
     image: alpine@sha256:ce64758a109eb420d874a118f87920e625e12d3634e03b4a5573fd9f6e5d3507
+    group_add:
+    - ${LIGANDX_SCIENTIFIC_OUTPUT_GID:-2000}
     command:
     - sh
     - -ec
@@ -77,6 +81,8 @@ services:
     cap_drop: *id002
     cap_add: *id003
     image: alpine@sha256:ce64758a109eb420d874a118f87920e625e12d3634e03b4a5573fd9f6e5d3507
+    group_add:
+    - ${LIGANDX_SCIENTIFIC_OUTPUT_GID:-2000}
     command:
     - sh
     - -ec
@@ -130,10 +136,20 @@ services:
     cap_drop: *id002
     cap_add: *id003
     image: alpine@sha256:ce64758a109eb420d874a118f87920e625e12d3634e03b4a5573fd9f6e5d3507
+    group_add:
+    - ${LIGANDX_GATEWAY_GID:-1001}
+    environment:
+      CACHE_GID: ${LIGANDX_GATEWAY_GID:-1001}
     command:
     - sh
     - -ec
-    - mkdir -p /home/appuser/.boltz && chown -R 1001:1001 /home/appuser/.boltz
+    - 'chgrp -R "$${CACHE_GID}" /home/appuser/.boltz
+
+      find /home/appuser/.boltz -type d -exec chmod g+rwxs {} +
+
+      find /home/appuser/.boltz -type f -exec chmod g+rw {} +
+
+      '
     user: 0:0
     volumes:
     - boltz_model_cache:/home/appuser/.boltz
@@ -143,6 +159,8 @@ services:
     cap_drop: *id002
     cap_add: *id003
     image: alpine@sha256:ce64758a109eb420d874a118f87920e625e12d3634e03b4a5573fd9f6e5d3507
+    group_add:
+    - ${LIGANDX_GATEWAY_GID:-1001}
     command:
     - sh
     - -ec
@@ -177,7 +195,7 @@ services:
     - LIGANDX_PASSWORD=${LIGANDX_PASSWORD:-}
     - LIGANDX_DEPLOYMENT_MODE=${LIGANDX_DEPLOYMENT_MODE:-single_user}
     - LIGANDX_PREVIEW_MODULES=${LIGANDX_PREVIEW_MODULES:-}
-    - LIGANDX_JOB_LIST_MAX_VALUE_BYTES=${LIGANDX_JOB_LIST_MAX_VALUE_BYTES:-262144}
+    - LIGANDX_JOB_LIST_MAX_VALUE_BYTES=${LIGANDX_JOB_LIST_MAX_VALUE_BYTES:-}
     - LIGANDX_PROTO_READINESS_TIMEOUT_SECONDS=${LIGANDX_PROTO_READINESS_TIMEOUT_SECONDS:-30}
     - LIGANDX_ENABLE_INTERNAL_MODULES=${LIGANDX_ENABLE_INTERNAL_MODULES:-false}
     - LIGANDX_ENABLE_CHECKPOINT_PAUSE=${LIGANDX_ENABLE_CHECKPOINT_PAUSE:-false}
@@ -1003,6 +1021,7 @@ services:
     - MSA_API_KEY_VALUE=${MSA_API_KEY_VALUE:-}
     - API_KEY_HEADER=${API_KEY_HEADER:-X-API-Key}
     - BOLTZ2_MAX_CONCURRENT_PREDICTIONS=${BOLTZ2_MAX_CONCURRENT_PREDICTIONS:-1}
+    - BOLTZ_CACHE=/home/appuser/.boltz
     - INTERNAL_WORKER_SECRET=${INTERNAL_WORKER_SECRET:?Set INTERNAL_WORKER_SECRET
       (see .env.example)}
     healthcheck:
