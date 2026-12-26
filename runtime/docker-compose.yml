@@ -182,6 +182,7 @@ services:
     command:
     - gateway
     group_add:
+    - ${LIGANDX_GATEWAY_GID:-1001}
     - ${LIGANDX_SCIENTIFIC_OUTPUT_GID:-2000}
     stop_grace_period: 30s
     ports:
@@ -296,6 +297,7 @@ services:
     - structure
     - '8001'
     group_add:
+    - ${LIGANDX_GATEWAY_GID:-1001}
     - ${LIGANDX_SCIENTIFIC_OUTPUT_GID:-2000}
     networks:
     - backend
@@ -632,6 +634,8 @@ services:
     - '8009'
     networks:
     - backend
+    group_add:
+    - ${LIGANDX_GATEWAY_GID:-1001}
     volumes:
     - ${MMSEQS2_HOST_PATH:-/opt/mmseqs}:/opt/mmseqs:ro
     - ${MSA_DATABASES_HOST_PATH:-./data/msa_databases}:/data/msa_databases:ro
@@ -687,6 +691,8 @@ services:
     - '8002'
     networks:
     - backend
+    group_add:
+    - ${LIGANDX_GATEWAY_GID:-1001}
     volumes:
     - docking_outputs:/app/data/docking_outputs
     - runtime_settings:/app/data/settings
@@ -1087,6 +1093,8 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+    group_add:
+    - ${LIGANDX_GATEWAY_GID:-1001}
     volumes:
     - qc_jobs:/app/data/qc_jobs
     - qc_results:/app/data/qc_results_db
@@ -1142,6 +1150,7 @@ services:
     command:
     - worker-qc
     group_add:
+    - ${LIGANDX_GATEWAY_GID:-1001}
     - ${LIGANDX_SCIENTIFIC_OUTPUT_GID:-2000}
     stop_grace_period: 120s
     networks:
@@ -1374,6 +1383,7 @@ services:
     command:
     - worker-cpu
     group_add:
+    - ${LIGANDX_GATEWAY_GID:-1001}
     - ${LIGANDX_SCIENTIFIC_OUTPUT_GID:-2000}
     stop_grace_period: 120s
     networks:
@@ -1743,6 +1753,7 @@ services:
     networks:
     - backend
     group_add:
+    - ${LIGANDX_GATEWAY_GID:-1001}
     - ${LIGANDX_SCIENTIFIC_OUTPUT_GID:-2000}
     environment:
     - APP_ENV=${APP_ENV:-production}
