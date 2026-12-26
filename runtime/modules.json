@@ -17,7 +17,13 @@
       "job_types": [
         "bulk_compound_import",
         "msa",
-        "structure_prep"
+        "structure_prep",
+        "sar_analyze",
+        "selectivity_compare",
+        "prioritization_rank",
+        "analogues_enumerate",
+        "chemical_space_analysis",
+        "shape_screen"
       ],
       "maturity": "stable",
       "name": "Core Platform",
@@ -45,7 +51,10 @@
       "job_types": [
         "docking",
         "docking_batch",
-        "redocking_validation"
+        "redocking_validation",
+        "pose_validity",
+        "binding_mode",
+        "pose_adopt"
       ],
       "maturity": "stable",
       "name": "Molecular Docking",
