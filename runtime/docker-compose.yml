@@ -1201,13 +1201,11 @@ services:
     - ${ORCA_HOST_PATH:-/opt/orca}:/opt/orca:ro
     healthcheck:
       test:
-      - CMD
-      - celery
-      - -A
-      - services.qc.tasks
-      - inspect
-      - ping
+      - CMD-SHELL
+      - find /tmp/celery-worker-liveness -mmin -1 2>/dev/null | grep -q . || celery
+        -A services.qc.tasks inspect ping
       interval: 60s
+      start_interval: 5s
       timeout: 30s
       retries: 3
       start_period: 60s
@@ -1277,13 +1275,11 @@ services:
     - gpu_slots:/app/data/gpu_slots
     healthcheck:
       test:
-      - CMD
-      - celery
-      - -A
-      - lib.tasks.gpu_short_tasks
-      - inspect
-      - ping
+      - CMD-SHELL
+      - find /tmp/celery-worker-liveness -mmin -1 2>/dev/null | grep -q . || celery
+        -A lib.tasks.gpu_short_tasks inspect ping
       interval: 60s
+      start_interval: 5s
       timeout: 30s
       retries: 3
       start_period: 60s
@@ -1351,13 +1347,11 @@ services:
     - gpu_slots:/app/data/gpu_slots
     healthcheck:
       test:
-      - CMD
-      - celery
-      - -A
-      - lib.tasks.gpu_long_tasks
-      - inspect
-      - ping
+      - CMD-SHELL
+      - find /tmp/celery-worker-liveness -mmin -1 2>/dev/null | grep -q . || celery
+        -A lib.tasks.gpu_long_tasks inspect ping
       interval: 60s
+      start_interval: 5s
       timeout: 30s
       retries: 3
       start_period: 60s
@@ -1423,13 +1417,11 @@ services:
     - scientific_artifacts:/app/data/scientific_artifacts
     healthcheck:
       test:
-      - CMD
-      - celery
-      - -A
-      - lib.tasks.cpu_docking_tasks
-      - inspect
-      - ping
+      - CMD-SHELL
+      - find /tmp/celery-worker-liveness -mmin -1 2>/dev/null | grep -q . || celery
+        -A lib.tasks.cpu_docking_tasks inspect ping
       interval: 60s
+      start_interval: 5s
       timeout: 30s
       retries: 3
       start_period: 60s
@@ -1491,13 +1483,11 @@ services:
     - scientific_artifacts:/app/data/scientific_artifacts
     healthcheck:
       test:
-      - CMD
-      - celery
-      - -A
-      - lib.tasks.md_cpu_tasks
-      - inspect
-      - ping
+      - CMD-SHELL
+      - find /tmp/celery-worker-liveness -mmin -1 2>/dev/null | grep -q . || celery
+        -A lib.tasks.md_cpu_tasks inspect ping
       interval: 60s
+      start_interval: 5s
       timeout: 30s
       retries: 3
       start_period: 60s
@@ -1564,13 +1554,11 @@ services:
     - scientific_artifacts:/app/data/scientific_artifacts
     healthcheck:
       test:
-      - CMD
-      - celery
-      - -A
-      - lib.tasks.control_tasks
-      - inspect
-      - ping
+      - CMD-SHELL
+      - find /tmp/celery-worker-liveness -mmin -1 2>/dev/null | grep -q . || celery
+        -A lib.tasks.control_tasks inspect ping
       interval: 30s
+      start_interval: 5s
       timeout: 10s
       retries: 3
       start_period: 30s
@@ -1632,8 +1620,10 @@ services:
     healthcheck:
       test:
       - CMD-SHELL
-      - celery -A lib.tasks.reinvent_tasks inspect ping -d worker-reinvent@$${HOSTNAME}
+      - find /tmp/celery-worker-liveness -mmin -1 2>/dev/null | grep -q . || celery
+        -A lib.tasks.reinvent_tasks inspect ping -d worker-reinvent@$${HOSTNAME}
       interval: 60s
+      start_interval: 5s
       timeout: 30s
       retries: 3
       start_period: 60s
@@ -1717,13 +1707,11 @@ services:
     - ${PROTO_MODEL_CACHE_HOST:-/models/proto}:${PROTO_MODEL_CACHE:-/models/proto}:ro
     healthcheck:
       test:
-      - CMD
-      - celery
-      - -A
-      - lib.tasks.proto_tools_tasks
-      - inspect
-      - ping
+      - CMD-SHELL
+      - find /tmp/celery-worker-liveness -mmin -1 2>/dev/null | grep -q . || celery
+        -A lib.tasks.proto_tools_tasks inspect ping
       interval: 60s
+      start_interval: 5s
       timeout: 30s
       retries: 3
       start_period: 60s
@@ -1798,13 +1786,11 @@ services:
     shm_size: 8gb
     healthcheck:
       test:
-      - CMD
-      - celery
-      - -A
-      - lib.tasks.bioemu_tasks
-      - inspect
-      - ping
+      - CMD-SHELL
+      - find /tmp/celery-worker-liveness -mmin -1 2>/dev/null | grep -q . || celery
+        -A lib.tasks.bioemu_tasks inspect ping
       interval: 60s
+      start_interval: 5s
       timeout: 30s
       retries: 3
       start_period: 120s
@@ -1909,13 +1895,9 @@ services:
     - ./config/rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
     healthcheck:
       test:
-      - CMD
-      - su-exec
-      - rabbitmq
-      - rabbitmq-diagnostics
-      - -q
-      - ping
-      interval: 10s
+      - CMD-SHELL
+      - nc -z localhost 5672
+      interval: 15s
       timeout: 5s
       retries: 5
       start_period: 30s
