@@ -194,6 +194,7 @@ services:
     - APP_ENV=${APP_ENV:-production}
     - LIGANDX_USERNAME=${LIGANDX_USERNAME:-admin}
     - LIGANDX_PASSWORD=${LIGANDX_PASSWORD:-}
+    - MALLOC_ARENA_MAX=${GATEWAY_MALLOC_ARENA_MAX:-2}
     - LIGANDX_DEPLOYMENT_MODE=${LIGANDX_DEPLOYMENT_MODE:-single_user}
     - LIGANDX_PREVIEW_MODULES=${LIGANDX_PREVIEW_MODULES:-}
     - LIGANDX_JOB_LIST_MAX_VALUE_BYTES=${LIGANDX_JOB_LIST_MAX_VALUE_BYTES:-}
@@ -279,7 +280,7 @@ services:
       resources:
         limits:
           cpus: ${GATEWAY_CPU_LIMIT:-2}
-          memory: ${GATEWAY_MEM_LIMIT:-2G}
+          memory: ${GATEWAY_MEM_LIMIT:-3G}
         reservations:
           cpus: ${GATEWAY_CPU_RES:-0.5}
           memory: ${GATEWAY_MEM_RES:-512M}
